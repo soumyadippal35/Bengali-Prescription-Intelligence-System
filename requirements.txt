@@ -1,0 +1,7 @@
+streamlit>=1.39
+opencv-python>=4.10
+pillow>=10.4
+pytesseract>=0.3.13
+numpy>=1.26
+pandas>=2.2
+rapidfuzz>=3.9
