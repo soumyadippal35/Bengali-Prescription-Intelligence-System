@@ -67,6 +67,17 @@ def extract_duration(text):
     return None
 
 
+def extract_structured_fields(text):
+    dosage = extract_dosage(text)
+    return {
+        "strength": extract_strength(text),
+        "morning": dosage["morning"] if dosage else None,
+        "afternoon": dosage["afternoon"] if dosage else None,
+        "night": dosage["night"] if dosage else None,
+        "duration": extract_duration(text),
+    }
+
+
 def parse_prescription(
     text,
     medicine,

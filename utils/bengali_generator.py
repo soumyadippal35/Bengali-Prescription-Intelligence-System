@@ -8,6 +8,24 @@ def to_bengali_number(value):
     return str(value).translate(translation)
 
 
+def generate_bengali_explanation(data):
+    """Explain detected data only; never add clinical instructions."""
+    medicine, strength, duration = data.get("medicine"), data.get("strength"), data.get("duration")
+    dosage = data.get("dosage") or data
+    morning, afternoon, night = dosage.get("morning"), dosage.get("afternoon"), dosage.get("night")
+    lines = []
+    if medicine:
+        lines.append(f"ওষুধের নাম: {medicine}{f' ({strength})' if strength else ''}।")
+    else:
+        lines.append("ওষুধের নাম নিশ্চিতভাবে শনাক্ত করা যায়নি।")
+    if all(value is not None for value in (morning, afternoon, night)):
+        lines.append(f"প্রেসক্রিপশনে শনাক্ত মাত্রা: সকালে {to_bengali_number(morning)}টি, দুপুরে {to_bengali_number(afternoon)}টি এবং রাতে {to_bengali_number(night)}টি।")
+    else:
+        lines.append("খাওয়ার সময় বা মাত্রা শনাক্ত করা যায়নি।")
+    lines.append(f"শনাক্ত সময়কাল: {to_bengali_number(duration)} দিন।" if duration else "সময়কাল শনাক্ত করা যায়নি।")
+    return " ".join(lines)
+
+
 def generate_bengali_output(data):
 
     medicine = data.get("medicine")

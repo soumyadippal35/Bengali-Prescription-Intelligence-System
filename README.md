@@ -1,180 +1,64 @@
-# Bengali Prescription Intelligence System (BPIS)
+# BPIS — Bengali Prescription Intelligence System
 
-## BPIS v0.1 — Prescription Understanding Prototype
+BPIS is an academic prototype that makes information from clear printed prescriptions easier to inspect for Bengali-speaking, low-literacy populations. It does **not** diagnose, prescribe, change doses, or replace a doctor or registered pharmacist.
 
-BPIS is an academic prototype that processes a prescription image, extracts basic prescription information, and presents the detected information in simple Bengali for patient-friendly understanding.
+## BPIS v0.2
 
-> **Medical disclaimer:** BPIS is not a medical device and does not diagnose, prescribe, change doses, or recommend medication. OCR and automatic extraction can be wrong. Always verify a prescription with a doctor or registered pharmacist.
-
-## Project objective
-
-The project explores how prescription information can be made easier to understand for Bengali-speaking and low-literacy users. Version 0.1 demonstrates a transparent, end-to-end software pipeline using OCR and rules rather than clinical decision-making.
-
-## BPIS v0.1 workflow
+- Premium React + TypeScript + Vite frontend with a responsive OCR workspace and lazy-loaded React Three Fiber medical capsule hero.
+- FastAPI backend that accepts real JPG/PNG uploads and runs OpenCV preprocessing, Tesseract OCR, medicine matching, structured extraction, and Bengali explanation generation.
+- Multi-medicine grouping, confidence-aware exact/fuzzy matching, unmatched reporting, original OCR source visibility, and manual-verification response support.
+- Missing values are shown as **Not detected**; BPIS does not guess clinical information.
 
 ```text
-Prescription image
-       ↓
-OpenCV image preprocessing
-       ↓
-Tesseract OCR
-       ↓
-Extracted prescription text
-       ↓
-Medicine-name matching + rule-based parsing
-       ↓
-Structured information: medicine, strength, dosage, duration
-       ↓
-Bengali patient-friendly output
+React workspace → FastAPI → OpenCV preprocessing → Tesseract OCR
+               → segmentation + CSV matching → Bengali explanation + verification warnings
 ```
 
-## Architecture
+## Run locally
 
-```text
-User → Streamlit upload → OpenCV → Tesseract OCR → Extracted text
-                                                  ├─ Medicine dataset + fuzzy matching
-                                                  └─ Rule-based parser
-                                                               ↓
-                                                Bengali explanation generator → User
+Install Python 3.10/3.11, Node.js 20+, and Tesseract OCR for Windows. The default Tesseract location supported is `C:\Program Files\Tesseract-OCR\tesseract.exe`.
+
+```powershell
+# Backend — from repository root
+.\venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+python -m uvicorn backend.main:app --reload --port 8000
 ```
 
-## Technologies used
-
-- Python and Streamlit for the local interface
-- OpenCV and NumPy for image preprocessing
-- Tesseract OCR through PyTesseract for English printed-text extraction
-- Pillow for image handling
-- Pandas for the medicine-name dataset
-- RapidFuzz for exact/fuzzy medicine matching
-
-## Screenshots
-
-All screenshots below are from the running BPIS application using the repository's synthetic academic prescription. No real patient information is shown.
-
-### Home and prescription upload
-
-![BPIS home and upload](screenshots/01-upload-and-home.png)
-
-### Image preprocessing
-
-![Original and preprocessed prescription](screenshots/02-image-preprocessing.png)
-
-### OCR and extracted information
-
-![OCR and extraction](screenshots/04-ocr-and-extraction.png)
-
-### Bengali patient-friendly output
-
-![Bengali output](screenshots/07-bengali-output.png)
-
-### Processing status
-
-![Processing status](screenshots/08-processing-status.png)
-
-## Installation
-
-1. Install Python 3.10 or 3.11 and Tesseract OCR. Confirm both commands work in a new terminal:
-
-   ```powershell
-   python --version
-   tesseract --version
-   ```
-
-2. Clone the repository and enter it:
-
-   ```powershell
-   git clone https://github.com/YOUR-USERNAME/bengali-prescription-intelligence-system.git
-   cd bengali-prescription-intelligence-system
-   ```
-
-3. Create and activate a virtual environment:
-
-   ```powershell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-
-4. Install dependencies and launch BPIS:
-
-   ```powershell
-   pip install -r requirements.txt
-   streamlit run app.py
-   ```
-
-Open the local URL printed by Streamlit, normally `http://localhost:8501`.
-
-## Project structure
-
-```text
-bengali-prescription-intelligence-system/
-├── app.py
-├── requirements.txt
-├── README.md
-├── REVIEW2.md
-├── data/
-│   ├── medicine_dataset.csv
-│   └── sample_prescriptions/
-│       └── test_01.png
-├── screenshots/
-│   ├── 01-upload-and-home.png
-│   ├── 02-image-preprocessing.png
-│   ├── 04-ocr-and-extraction.png
-│   ├── 07-bengali-output.png
-│   └── 08-processing-status.png
-└── utils/
-    ├── __init__.py
-    ├── image_processing.py
-    ├── medicine_matcher.py
-    ├── prescription_parser.py
-    └── bengali_generator.py
+```powershell
+# Frontend — second terminal
+cd frontend
+npm install
+npm run dev
 ```
 
-## Example demonstration
+Open `http://127.0.0.1:5173`; the Vite development server proxies the API to port 8000. Use `http://127.0.0.1:8000/docs` for API documentation.
 
-The included image `data/sample_prescriptions/test_01.png` is a synthetic academic demo with the following printed content:
+The original Streamlit v0.1 prototype remains available:
 
-```text
-PRESCRIPTION
-Patient: Demo Patient
-Tab. Paracetamol 500 mg
-1-0-1
-5 days
+```powershell
+.\venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-For this image, the expected v0.1 output is:
+## Testing
 
-| Field | Expected detected value |
-| --- | --- |
-| Medicine | Paracetamol |
-| Strength | 500 mg |
-| Dosage | 1-0-1 |
-| Duration | 5 days |
+```powershell
+.\venv\Scripts\python.exe -m pytest tests\backend -q
+cd frontend
+npm run test -- --run
+npm run build
+```
 
-## Current limitations
+## Sample prescription
 
-- Designed primarily for clear, printed English prescriptions.
-- OCR performance can decline on handwriting, poor-quality images, and unusual layouts.
-- The parser recognizes only basic strength, dosage, and duration patterns.
-- v0.1 reports one best medicine match from a small local dataset.
-- It does not provide clinical advice or independently alter prescription instructions.
+`data/sample_prescriptions/test_01.png` is the v0.1 synthetic sample. Generate a multiple-medicine Review-III demonstration image with:
 
-## Future roadmap
+```powershell
+.\venv\Scripts\python.exe scripts\generate_review3_demo.py
+```
 
-| Version | Planned direction |
-| --- | --- |
-| v0.2 | Multiple-medicine extraction, parser improvements, larger dataset |
-| v0.3 | Annotated data, ML baseline, evaluation metrics |
-| v0.4 | CNN-based image/prescription analysis research |
-| v0.5 | RNN/LSTM sequence-understanding research |
-| v0.6 | Bengali voice output |
-| v1.0 | More complete web application and Bengali language support |
+The generated sample contains Paracetamol 500 mg (`1-0-1`, 5 days) and Cetirizine 10 mg (`0-0-1`, 3 days). It contains no real patient data.
 
-CNN, RNN/LSTM, and advanced machine learning are **not implemented in BPIS v0.1**.
+## Limitations
 
-## Academic context and Review 2 status
-
-BPIS is a final-year academic project. Review 2 demonstrates the complete v0.1 pipeline: upload, OpenCV preprocessing, Tesseract OCR, medicine-name matching, rule-based extraction, and Bengali output. See [REVIEW2.md](REVIEW2.md) for the review demonstration scope and talking points.
-
-## License and responsible use
-
-This repository is an educational prototype. Do not upload real patient prescriptions, credentials, API keys, or other sensitive data.
+The dataset is a small academic CSV—not a clinical reference. OCR quality falls with handwriting, poor lighting, skew, or unusual layouts. CNN, RNN/LSTM, advanced ML, and Bengali voice output are future work. See [REVIEW3.md](REVIEW3.md) for Review-III scope.

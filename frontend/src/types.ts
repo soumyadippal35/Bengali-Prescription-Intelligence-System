@@ -1,0 +1,2 @@
+export interface Medicine { medicine:string|null; category:string|null; match_type:'exact'|'alternative'|'fuzzy'|'unmatched'; confidence:number; verification_required:boolean; source_text:string; strength:string|null; morning:string|null; afternoon:string|null; night:string|null; duration:string|null; bengali_explanation:string }
+export interface Analysis { original_ocr_text:string; normalized_text:string; medicines:Medicine[]; warnings:string[]; processed_image_data_url:string }
