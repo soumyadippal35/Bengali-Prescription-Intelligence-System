@@ -2,6 +2,12 @@
 
 BPIS is an academic prototype that makes information from clear printed prescriptions easier to inspect for Bengali-speaking, low-literacy populations. It does **not** diagnose, prescribe, change doses, or replace a doctor or registered pharmacist.
 
+## Live demo
+
+The public frontend is available at [bpis-v01.vercel.app](https://bpis-v01.vercel.app).
+
+> The current Vercel deployment serves the frontend. Image analysis requires the OCR API, which must be hosted separately because its Tesseract dependency is not provided by Vercel's serverless runtime.
+
 ## BPIS v0.2
 
 - Premium React + TypeScript + Vite frontend with a responsive OCR workspace and lazy-loaded React Three Fiber medical capsule hero.
